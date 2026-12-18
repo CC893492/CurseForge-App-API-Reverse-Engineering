@@ -1,0 +1,98 @@
+CategorySection { id:int, gameId:int, name:string, packageType:GameSectionPackageMapPackageType, path:string, initialInclusionPattern:string, extraIncludePattern:string, gameCategoryId:int }
+Game { id:int, name:string, dateModified:DateTime, gameFiles:List<GameFile>, gameDetectionHints:List<GameDetectionHint>, fileParsingRules:List<GameFileParsingRule>, categorySections:List<CategorySection>, addonSettingsFolderFilter:string, addonSettingsStartingFolder:string, addonSettingsFileFilter:string, addonSettingsFileRemovalFilter:string, supportsAddons:bool }
+GameDetectionHint { hintType:GameDetectionHintType, hintPath:string, hintKey:string, hintOptions:GameDetectionHintOption }
+enum GameDetectionHintOption { None=1, IncludeSubFolders=2, FolderOnly=4 }
+enum GameDetectionHintType { Registry=1, FilePath }
+GameFile { id:int, gameId:int, isRequired:bool, fileName:string, fileType:GameFileType, platformType:GamePlatformType }
+GameFileParsingRule { commentStripPattern:string, fileExtension:string, inclusionPattern:string }
+enum GameFileType { Generic=1, Game, Launcher, ProfilerLockCheck }
+enum GamePlatformType { Generic=1, Windows32, Windows64, Windows, OSX }
+enum GameSectionPackageMapPackageType { Folder=1, Ctoc, SingleFile, Cmod2, ModPack, Mod }
+enum GameVersionStatus { Approved=1, Deleted, New }
+enum GameVersionTypeStatus { Normal=1, Deleted }
+MinecraftGameVersion { id:int, gameVersionId:int, versionString:string, jarDownloadUrl:string, jsonDownloadUrl:string, approved:bool, dateModified:DateTime, gameVersionTypeId:int, gameVersionStatus:GameVersionStatus, gameVersionTypeStatus:GameVersionTypeStatus }
+MinecraftModLoaderIndex { name:string, gameVersion:string, latest:bool, recommended:bool, dateModified:DateTime }
+MinecraftModLoaderVersion { forgeVersion:string, name:string, type:ModLoaderType, downloadUrl:string, filename:string, installMethod:ModLoaderInstallMethod, latest:bool, recommended:bool, versionJson:string, librariesInstallLocation:string, minecraftVersion:string, additionalFilesJson:string, installProfileJson:string }
+MinecraftModloaderResponse { data:MinecraftModLoaderVersion }
+MinecraftModloadersResponse { data:List<MinecraftModLoaderIndex> }
+MinecraftVersionsResponse { data:List<MinecraftGameVersion> }
+enum ModLoaderInstallMethod { ForgeInstaller=1, ForgeJarInstall, ForgeInstaller_v2, FabricInstaller, QuiltInstaller, NeoForgeInstaller }
+enum ModLoaderType { Any, Forge, Cauldron, LiteLoader, Fabric, Quilt, NeoForge }
+DownloadDetails { type:DownloadInfoType, fileLength:long, fileSizeOnDisk:long, downloadUrl:string, extraJsonData:string, hashes:List<Hash> }
+DownloadDetailsResponse { data:DownloadDetails[] }
+enum DownloadInfoType { Default=1, Diff, Compression7z }
+GetModFilesRequest { fileIds:IEnumerable<int>(field) }
+Hash { algo:HashType, value:string }
+enum HashType { SHA1=1, MD5 }
+ModFile { id:int, fileName:string, fileDate:DateTime, fileLength:long, releaseType:ProjectFileReleaseType, fileStatus:ProjectFileStatus, downloadUrl:string, gameId:int, exposeAsAlternative:bool, alternateFileId:int, serverPackFileId:int, dependencies:List<ModFileDependency>, isAvailable:bool, modules:List<ModFileModule>, fileFingerprint:long, gameVersions:List<string>, sortableGameVersions:List<SortableGameVersion>, modId:int, hashes:List<Hash>, isEarlyAccessContent:bool }
+ModFileDependency { modId:int, relationType:ProjectFileRelationType }
+ModFileModule { name:string, fingerprint:long }
+ModFileResponse { data:ModFile }
+ModFilesByIdsResponse { data:List<ModFile> }
+ModFilesResponse { data:List<ModFile> }
+enum ProjectFileRelationType { EmbeddedLibrary=1, OptionalDependency, RequiredDependency, Tool, Incompatible, Include }
+enum ProjectFileStatus { Processing=1, ChangesRequired, UnderReview, Approved, Rejected, MalwareDetected, Deleted, Archived, Testing, Released, ReadyForReview, Deprecated, Baking, AwaitingPublishing, FailedPublishing }
+SortableGameVersion { gameVersion:string, gameVersionName:string, gameVersionTypeId:int }
+FingerprintMatch { id:int, file:ModFile, latestFiles:List<ModFile> }
+FingerprintMatchResult { isCacheBuilt:bool, exactMatches:List<FingerprintMatch>, partialMatches:List<FingerprintMatch> }
+FingerprintsResponse { data:FingerprintMatchResult }
+FolderFingerprint { foldername:string, fingerprints:List<long> }
+FuzzyMatches { id:int, file:ModFile, latestFiles:List<ModFile> }
+FuzzyMatchesList { fuzzyMatches:List<FuzzyMatches> }
+FuzzyMatchesResponse { data:FuzzyMatchesList }
+GetFingerprintsRequest { fingerprints:long[](field) }
+GetFuzzyMatchesRequest { gameId:int(field), fingerprints:IEnumerable<FolderFingerprint>(field) }
+RepositoryMatch { id:int, latestFiles:List<ModFile> }
+GalleryItem { id:int, url:string, dateCreated:string, dateModified:string, displayIndex:int, description:string, isFeatured:bool, type:ProjectGalleryItemType, title:string, thumbnailUrl:string }
+GetModsRequest { modIds:IEnumerable<int>(field) }
+LatestFilesIndexes { gameVersion:string, fileId:int, fileName:string, gameVersionTypeId:int, releaseType:ProjectFileReleaseType, modLoader:ModLoaderType }
+Links { websiteUrl:string, issuesUrl:string, wikiUrl:string }
+Mod { allowModDistribution:bool, groupId:string, authors:List<ModAuthor>, categories:List<ModCategory>, classId:int, downloadCount:double, gameId:int, gamePopularityRank:int, id:int, isFeatured:bool, latestFiles:List<ModFile>, latestFilesIndexes:List<LatestFilesIndexes>, links:Links, logo:ModAttachment, mainFileId:int, name:string, primaryCategoryId:int, galleryItems:IEnumerable<GalleryItem>, status:ProjectStatus, summary:string, isAvailable:bool }
+ModAttachment { id:int, description:string, modId:int, thumbnailUrl:string, title:string, url:string }
+ModAuthor { id:string, name:string }
+ModCategory { id:int, iconUrl:string }
+ModResponse { data:Mod }
+ModsResponse { data:List<Mod> }
+enum ProjectStatus { New=1, ChangesRequired, UnderSoftReview, Approved, Rejected, ChangesMade, Inactive, Abandoned, Deleted, UnderReview }
+enum ProjectFileReleaseType { None, Release, Beta, Alpha }
+enum ProjectGalleryItemType { None, Image, Video }
+enum ProjectCollectionType { GameInstance, ModpackInstance }
+UpdateDiscordRichPresence { state:string, details:string, imageUrl:string, imageText:string, buttonUrl:string, buttonText:string, communityButtonUrl:string, communitybuttonText:string, curseForgeImage:string, curseForgeImageText:string, gameWebsiteUrl:string, gameWebsiteText:string }
+GameInstancePropertiesChange { gameInstanceGuid:string, name:string, path:string, isEnabled:bool?, preferredReleaseType:ProjectFileReleaseType?, gameVersionTypeId:int?, shouldInstallSeparately:bool?, shouldDeleteLibraries:bool?, shouldDeleteSavedVariables:bool?, shouldAutoInstallUpdates:bool?, moddingFolderPath:string }
+enum GameInstanceScanStatus { None, Refresh, Full }
+AddonSyncProfileModel { gameInstanceGuid:Guid, id:int, name:string }
+enum ReleaseType { None, Release, Beta, Alpha }
+CreateZipArgs { zipFilePath:string, entries:List<ZipEntryModel>, operationId:string, failOnSourceChange:bool }
+GetZipEntriesArgs { filePath:string }
+enum HashAlgorithmType { SHA1 }
+enum MinecraftMemoryAllocatedType { AppSettings, Custom, Recommended }
+ReadZipEntryArgs { filePath:string, entryPath:string }
+ZipFolderArgs { sourceFolderPath:string, destZipPath:string, operationId:string }
+DetectGameRequestData { path:string, gameId:int? }
+enum McLaunchOutcome { Successful, Error, Cancelled }
+enum McLaunchStep { ApplyingPatches, ModInjection, WritingLaunchProfile, LaunchingGame, Done }
+UpdateInstalledProjectPropertiesChange { ProjectId:string, IsEnabled:bool?, IsLocked:bool?, FilePaths:string[] }
+UpdateInstalledProjectsLockedStateRequest { InstanceId:string, ProjectsIds:string[], Locked:bool }
+UpdateInstalledProjectsPropertiesRequest { InstanceId:string, Projects:UpdateInstalledProjectPropertiesChange[] }
+RefreshInstalledFileAvailabilityArgs { instanceId:string, gameId:int }
+ResolveModLoaderVersionArgs { id:string, primary:bool? }
+ResolveModloaderApiModArgs { instanceId:string, existingProjectIds:List<int> }
+ResolveModloaderApiModResult { projectId:int, fileId:int }
+UpdateModpackPropertiesRequest { minecraftInstanceGuid:string, name:string, isUnlocked:bool?, isMemoryOverride:bool?, allocatedMemory:int?, memoryAllocatedType:MinecraftMemoryAllocatedType?, javaArgsOverride:string, environmentVariablesOverride:Dictionary<string, string>, javaVersionOverride:string, preferredReleaseType:ProjectFileReleaseType?, profileImagePath:string, groupId:string }
+AddonSyncUpdatePreferencesRequest { gameInstanceGuid:string, isEnabled:bool, shouldBackupSavedVariables:bool, shouldAutoSync:bool, shouldAutoDelete:bool }
+enum OperationCompletionReason { Successful=1, Error=2, AppShutdown=98, Cancelled=99 }
+enum OperationErrorReason { NoError=0, General=1, Permissions=2, IOException=3, GameInstanceNotFound=4, FailedDownloadingForgeModloader=5, MinecraftChildAddonNotFound=50, MinecraftErrorJavaNotInstalled=70, MinecraftErrorJavaInstallFailed=71, MinecraftErrorGameProcessNotFound=72, CannotVerifyMinecraftVersion=73, MinecraftErrorGameProcessAlreadyRunning=74, RepairInstallationErrorGameProcessAlreadyRunning=75, MinecraftErrorCmdHookDetected=76, MinecraftErrorRepairInstallationFailed=77, MinecraftImportInvalidFile=78, MinecraftUnsupportedModLoader=79, AddonSyncAlreadyRunning=90, AddonSyncNotReady=91, AddonSyncGeneralError=92, FileAccessDenied=93, NetworkIssue=94, SMAPINotFound=95, ForgeModloaderInstallationFailed=96, NotEnoughSpaceOnTheDisk=97, ModFileIntegrityCheckFailed=98, UnableToRollBackUpdate=99, MissingDependencyFiles=100, FailedToInstallModpack=101 }
+enum ProjectOperationStatusType { Pending=1, InProgress, Completed, Failed, Cancelled }
+enum ProjectOperationType { Unspecified, Install, Update, Delete, Import, Export, Download }
+enum FileEnvironmentTypeModel { Unknown, Client, Server, ClientAndServer }
+enum InstallSource { Default, DeepLink }
+enum ModSourceType { CurseForge, Local }
+enum ModStatus { OutOfDate=3, RecentlyUpdated=4, Normal=5, WorkingCopy=6, Ignored=7, Pending=10 }
+enum ProjectFileReleaseType { None, Release, Beta, Alpha }
+enum ProjectFileStatus { Processing=1, ChangesRequired, UnderReview, Approved, Rejected, MalwareDetected, Deleted, Archived, Testing, Released, ReadyForReview, Deprecated, Baking, AwaitingPublishing, FailedPublishing }
+enum ProjectType { Mod, Modpack, VanillaModpack }
+ProjectVersion { addonId:int, fileId:int }
+AddonsSettings { simultaneousDownloads:int?, backupSpaceInBytes:int?, appContentPath:string }
+enum LauncherType { Classic, MicrosoftStore }
+enum MinecraftPreferredReleaseOption { Release, Beta, Alpha }
+enum AgentState { Initialized, UnInitialized }
