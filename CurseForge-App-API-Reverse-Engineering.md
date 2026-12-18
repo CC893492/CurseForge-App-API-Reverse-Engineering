@@ -12,7 +12,7 @@
 | Supporting sample | Overwolf Store WebApp package `app.opk` (v1.341.0.5244, same frontend codebase) |
 | Static analysis | JS bundle string/route extraction; 30 `Curse.*.dll` assemblies IL-decompiled with ilspycmd 11.3 (1,856 C# files); string sweep of the 249MB Electron executable |
 | Live verification | Anonymous read-only GETs only (update manifest, health check, store catalog, `/v1/games` with/without key comparison) |
-| Evidence tree | `reverse-research/curseforge/` (extractions, `decompiled/`, `strings/`, `routes-all.txt`, `calls-all.txt`); DTO appendix `report/dto-appendix.txt` |
+| Evidence | Every analyzed binary traces to the official remote distribution endpoints in §2 (installer → `latest.yml` → `setup.exe` / `app.opk`); decompilation with ilspycmd 11.3 (ICSharpCode.Decompiler). The single external file referenced by this report is the DTO dump `dto-appendix.txt` (Appendix B). |
 
 ---
 
@@ -158,7 +158,7 @@ Verified: `GET /v1/games` without key → **403**; with key → **200** (game ca
 | `legacy/game?supportsAddons=true` | GET | `List<Game>` (game catalog) |
 | `legacy/game/timestamp`, `v1/minecraft/version/timestamp`, `v1/minecraft/modloader/timestamp` | GET → `DateTime` | local-cache invalidation |
 
-Key `ModFile` fields: `id, fileName, fileDate, fileLength, releaseType(1 Release/2 Beta/3 Alpha), fileStatus, downloadUrl, gameId, exposeAsAlternative, alternateFileId, serverPackFileId, dependencies[{modId,relationType}], isAvailable, modules[{foldername,fingerprint}], fileFingerprint, gameVersions[], sortableGameVersions[], modId, hashes[{algo:1=SHA1/2=MD5,value}], isEarlyAccessContent` (full field list: Appendix B / dto-appendix.txt).
+Key `ModFile` fields: `id, fileName, fileDate, fileLength, releaseType(1 Release/2 Beta/3 Alpha), fileStatus, downloadUrl, gameId, exposeAsAlternative, alternateFileId, serverPackFileId, dependencies[{modId,relationType}], isAvailable, modules[{foldername,fingerprint}], fileFingerprint, gameVersions[], sortableGameVersions[], modId, hashes[{algo:1=SHA1/2=MD5,value}], isEarlyAccessContent` (full field list: Appendix B).
 
 ### 4.2 Search & discovery (v2)
 
@@ -402,20 +402,21 @@ curl -s https://d16bv4fprkw6sn.cloudfront.net/prod/OWStoreExtentions.json.gz | g
 
 ### B. DTO quick reference
 
-98 types across `Curse.Server.Contract` + `Curse.Client.Contract` with JSON field names and enum values: `report/dto-appendix.txt`.
+98 types across `Curse.Server.Contract` + `Curse.Client.Contract` with JSON field names and enum values: see `dto-appendix.txt` (the one external file this report references).
 Key enums: `ModLoaderType{Any,Forge,Cauldron,LiteLoader,Fabric,Quilt,NeoForge}`; `ModLoaderInstallMethod{ForgeInstaller=1,ForgeJarInstall,ForgeInstaller_v2,FabricInstaller,QuiltInstaller,NeoForgeInstaller}`; `DownloadInfoType{Default=1,Diff,Compression7z}`; `HashType{SHA1=1,MD5=2}`; `GameDetectionHintType{Registry=1,FilePath}`.
 
-### C. Evidence artifacts
+### C. Evidence & provenance
 
-| Artifact | Path (under reverse-research/curseforge/) |
+All analyzed artifacts originate from the official remote distribution chain — no local inputs beyond the user-supplied bootstrapper:
+
+| Artifact | Provenance |
 |---|---|
-| Bootstrapper extraction | `extracted/$PLUGINSDIR/` |
-| Full app extraction | `app64/` (Electron), `asar/` (app.asar unpacked) |
-| WebApp package | `curseforge-webapp.opk` → `webapp/` |
-| IL decompilation | `decompiled/` (30 assemblies, 1,856 .cs files), `tools/ilspycmd.exe` |
-| String corpus | `strings/` (JS literals + per-DLL UTF-16 strings) |
-| Route/call extraction | `routes-all.txt`, `calls-all.txt`, `webapp-urls.txt` |
-| Extraction scripts | `extract_strings.py`, `extract_routes.py`, `extract_calls.py`, `extract_context.py`, `dump_dto.py` |
+| Bootstrapper installer | `https://download.overwolf.com/install/Download?ExtensionId=cfiahnpaolfnlgaihhmobmnjdafknjnjdpdabpcm` (302 → signed installer) |
+| Full app (Electron) | `https://appsdl.overwolf.com/prod/apps/cfiahnpaolfnlgaihhmobmnjdafknjnjdpdabpcm/1.341.0-45244/setup.exe` (URL from the `latest.yml` update feed), unpacked: NSIS → `app-64.7z` → `app.asar` |
+| WebApp package | `https://appsdl.overwolf.com/prod/apps/cchhcaiapeikjbdbpfplgmpobbcdkdaphclbmkbj/1.341.0.5244/app.opk` (plain ZIP) |
+| .NET plugin assemblies | loose `Curse.*.dll` set inside `app.opk` (`plugins/curse/`); the Electron build bundles the same 30 assemblies inside `Curse.Agent.Host.exe` |
+| Decompiler | ilspycmd 11.3.0.10298 (ICSharpCode.Decompiler engine; ILSpy project — github.com/icsharpcode/ILSpy) |
+| DTO field dump | `dto-appendix.txt` (98 types, generated from the decompiled contracts) |
 
 ### D. Analysis boundary (static analysis is exhausted; these need live traffic capture)
 
